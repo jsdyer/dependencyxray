@@ -1,0 +1,25 @@
+{
+  "id": "dependencyxray",
+  "title": "Dependency X-Ray",
+  "description": "Inspect dependency lockfiles and query advisories for selected packages.",
+  "category": "security",
+  "tags": [
+    "composer",
+    "npm",
+    "pypi",
+    "osv",
+    "supply",
+    "chain",
+    "security",
+    "php"
+  ],
+  "icon": "package-search",
+  "url": "/dependencyxray/",
+  "source": "https://github.com/jsdyer/dependencyxray",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "mixed",
+    "detail": "Inspect your lockfile or compare two published project manifests. Optional OSV lookups send only the packages and versions you select."
+  }
+}
