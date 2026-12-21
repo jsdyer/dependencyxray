@@ -54,6 +54,7 @@ function openInventory(next) {
   report('open-status', next.format + ' · ' + next.packages.length + ' exact entries · ' + next.duplicate + ' duplicates joined · ' + next.skipped + ' non-exact or unsupported entries skipped.', !next.packages.length);
   report('scan-status','Ready. The selected rows below are the request preview.');
   render();
+  if (next.packages.length) $('inventory-title').focus();
 }
 
 function load(text, name) {
@@ -70,6 +71,18 @@ function filteredRows() {
   });
 }
 
+// Filters change visibility only. Count selected rows across the entire file.
+function preview(rows) {
+  const matches = rows.filter(row => selected.has(row.key)).length;
+  const hidden = selected.size - matches;
+  $('filtered-count').textContent = rows.length + ' matching filters · ' + matches + ' selected among matches';
+  $('selection').textContent = selected.size + ' of ' + inventory.packages.length + ' selected for OSV' +
+    (hidden ? ' · ' + hidden + ' outside these filters. Use “Select only matches” to replace your selection.' : '.');
+  $('selection').classList.toggle('outside', hidden > 0);
+  $('clear-selection').disabled = !selected.size;
+  $('select-only').disabled = !rows.length;
+}
+
 function setControls() {
   $('scan').disabled = !selected.size || !!scanTask;
   $('scan').textContent = 'Check ' + selected.size + ' selected on OSV';
@@ -82,7 +95,7 @@ function render() {
   const pages = Math.ceil(rows.length / pageSize);
   page = Math.min(page, Math.max(0,pages-1));
   const shown = rows.slice(page*pageSize,(page+1)*pageSize);
-  $('filtered-count').textContent = rows.length + ' shown by filter · ' + selected.size + ' selected';
+  preview(rows);
   $('select-filtered').disabled = !rows.length;
   $('deselect-filtered').disabled = !rows.length;
   $('rows').replaceChildren(...shown.map(renderRow));
@@ -108,10 +121,13 @@ function renderRow(row) {
   checkbox.setAttribute('aria-label','Include ' + row.name + ' ' + row.version + ' in OSV checks');
   checkbox.addEventListener('change', () => {
     if (checkbox.checked) selected.add(row.key); else selected.delete(row.key);
-    $('filtered-count').textContent = filteredRows().length + ' shown by filter · ' + selected.size + ' selected';
+    preview(filteredRows());
     setControls();
   });
   choice.append(checkbox);
+  choice.append(node('span','Include in OSV check','mobile-label'));
+  findings.dataset.label = 'Advisories';
+  latest.dataset.label = 'Release';
   info.append(node('strong',row.name),node('span',row.ecosystem + ' · ' + row.version + ' · ' + row.scope,'muted'));
   if (comparison) {
     const change = comparison.changes.get(row.key);
@@ -283,14 +299,30 @@ $('baseline-file').addEventListener('change', async event => {
     if (attempt === baselineRead) report('baseline-status', error.message || 'The earlier file could not be read.', true);
   }
 });
-$('file').addEventListener('change',async event=>{
-  const file = event.target.files[0], attempt = ++fileRead;
+async function readFile(file) {
+  const attempt = ++fileRead;
   if (!file) return;
   if (file.size > MAX_BYTES) { report('open-status','The manifest exceeds the 4 MiB limit.',true); return; }
   try { const text = await file.text(); if (attempt === fileRead) load(text,file.name); }
   catch { if (attempt === fileRead) report('open-status','The file could not be read.',true); }
+}
+$('file').addEventListener('change', event => readFile(event.target.files[0]));
+const drop = $('drop');
+for (const event of ['dragover','drop']) drop.addEventListener(event, e => {
+  e.preventDefault();
+  drop.classList.toggle('over', event==='dragover');
+  if (event==='drop') {
+    const files = e.dataTransfer.files;
+    if (files.length!==1) {
+      report('open-status','Drop one file at a time. Open the newer file first.',true);
+      return;
+    }
+    $('file').files=files;
+    readFile(files[0]);
+  }
 });
-$('paste').addEventListener('submit',event=>{event.preventDefault();fileRead++;load(event.currentTarget.elements.text.value);});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+$('paste').addEventListener('submit',event=>{event.preventDefault();fileRead++;$('file').value='';load(event.currentTarget.elements.text.value);});
 async function pipInventory(version) {
   const response = await fetch(`./sources/pip-${version}-vendor.txt`);
   if (!response.ok) throw new Error("The archived pip package list could not be opened.");
@@ -305,6 +337,7 @@ $('pip-comparison').addEventListener('click', async () => {
   try {
     const [earlier, current] = await Promise.all([pipInventory('25.3'), pipInventory('26.3')]);
     if (attempt !== fileRead) return;
+    $('file').value='';
     openInventory(current);
     useBaseline(earlier);
     report('open-status', `pip 26.3 · ${current.packages.length} pinned packages, compared with pip 25.3.`);
@@ -316,7 +349,19 @@ $('scan').addEventListener('click',scan);
 $('cancel').addEventListener('click',()=>scanTask?.abort());
 $('export').addEventListener('click',exportReport);
 for (const id of ['filter','finding','change-filter']) $(id).addEventListener('input',()=>{page=0;render();});
+$('select-only').addEventListener('click',()=>{
+  selected.clear();
+  for (const row of filteredRows()) selected.add(row.key);
+  render();
+});
+$('reset-filters').addEventListener('click',()=>{
+  for (const id of ['filter','finding','change-filter']) $(id).value='';
+  page=0;
+  render();
+  $('filter').focus();
+});
+$('clear-selection').addEventListener('click',()=>{selected.clear();render();$('filter').focus();});
 $('select-filtered').addEventListener('click',()=>{for (const row of filteredRows()) selected.add(row.key);render();});
 $('deselect-filtered').addEventListener('click',()=>{for (const row of filteredRows()) selected.delete(row.key);render();});
-$('previous').addEventListener('click',()=>{if(page){page--;render();}});
-$('next').addEventListener('click',()=>{page++;render();});
+$('previous').addEventListener('click',()=>{if(page){page--;render();$('packages').focus();}});
+$('next').addEventListener('click',()=>{page++;render();$('packages').focus();});

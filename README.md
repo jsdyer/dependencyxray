@@ -11,6 +11,12 @@ The built-in comparison reads the Python Packaging Authority’s original vendor
 To compare a newer inventory against an earlier lockfile, open the newer file first and select the earlier file under **Compare with an earlier lockfile**. The browser shows added packages, newly present versions, unchanged versions, and earlier versions no longer present. Coexisting versions are tracked separately. The JSON report includes the comparison and the number of skipped earlier entries. Both inputs must use the same supported format. Version changes do not imply that an upgrade is compatible or safe.
 
 
+You can also drop one file into the file picker. Filtering and paging preserve selections.
+The selection preview counts entries outside the current filters. **Select only matches**
+replaces the selection with all filtered rows across pages. **Reset filters** restores
+the full inventory without changing any checkboxes. Only the explicit check button
+starts an OSV lookup.
+
 <!-- coolcode:guide -->
 Compare pip 25.3 and 26.3, then filter for unchanged versions or inspect earlier versions no longer present. The package lists record what pip bundled in each release.
 <!-- /coolcode:guide -->

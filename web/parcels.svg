@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 240" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="mesh" patternUnits="userSpaceOnUse" width="44" height="24">
+      <path d="M0 0L44 24M0 24L44 0" stroke="#99e8ff" opacity=".18"/>
+    </pattern>
+    <linearGradient id="glass" x2=".95" y2=".44">
+      <stop stop-color="#145fcc"/><stop offset="1" stop-color="#1e43a9"/>
+    </linearGradient>
+    <linearGradient id="scan" x2="0" y2="1">
+      <stop stop-color="#52fff6" stop-opacity=".04"/><stop offset="1" stop-color="#52fff6" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="shimmer">
+      <stop stop-color="#297dff" stop-opacity=".68"/><stop offset="1" stop-color="#2759fb" stop-opacity="0"/>
+    </radialGradient>
+    <g id="box" stroke="#b3faff" stroke-width="1.8">
+      <path d="M0-27L28-13V16L0 30L-28 16V-13Z" fill="url(#glass)"/>
+      <path d="M0-27L28-13L0 1L-28-13Z" fill="#5899fc"/>
+      <path d="M-28-13L0 1V30L-28 16Z" fill="#2064e7"/>
+      <path d="M-11-21.5L17-7.5V4L13 3L9 8V-3.5L-19-17.5Z" fill="#85fff2" stroke-width="1"/>
+      <path d="M-23 6L-10 12.5M-23 10L-14 14.5"/>
+    </g>
+  </defs>
+  <ellipse cx="215" cy="120" rx="209" ry="116" fill="url(#shimmer)"/>
+  <path d="M10 129L211 16L414 129L217 238Z" fill="url(#mesh)"/>
+  <g stroke="#66f7f4" stroke-width="2.4">
+    <path d="M76 125L129 98L209 138L292 96L348 125M210 138V194"/>
+    <path d="M76 125V156M348 125V156" stroke-dasharray="5 4"/>
+    <circle cx="130" cy="98" r="4" fill="#fff"/>
+    <circle cx="292" cy="96" r="4" fill="#fff"/>
+    <circle cx="210" cy="166" r="4" fill="#fff"/>
+  </g>
+  <use href="#box" transform="translate(76 151) scale(1.15)"/>
+  <use href="#box" transform="translate(348 151) scale(1.15)"/>
+  <use href="#box" transform="translate(210 199)"/>
+  <!-- The central package is transparent, with a second cube inside. -->
+  <g stroke="#adfaff" stroke-width="2.2">
+    <path d="M210 12L274 44V112L210 144L146 112V44Z" fill="#163dbb"/>
+    <path d="M210 12V80L146 112M210 80L274 112" stroke-dasharray="5 4" opacity=".68"/>
+    <use href="#box" transform="translate(210 82) scale(1.15)"/>
+    <path d="M146 44L210 76V144L146 112Z" fill="#28bafa" fill-opacity=".25"/>
+    <path d="M210 12L274 44L210 76L146 44Z" fill="#60dcff" fill-opacity=".4"/>
+    <path d="M173 30L237 62V83L245 74L252 76V55L188 23Z" fill="#98fff6" stroke-width="1.2"/>
+  </g>
+  <path d="M132 56H288V95H132Z" fill="url(#scan)"/>
+  <path d="M126 95H294" stroke="#50ffef" stroke-width="5" opacity=".32"/>
+  <path d="M129 95H291" stroke="white" stroke-width="1.7"/>
+  <g stroke="#87d8ff" stroke-width="1.5">
+    <path d="M127 48V25H149M270 25H293V48M127 108V130H149M270 130H293V108"/>
+    <path d="M64 68H84M74 58V78M349 53H365M357 45V61M281 198H293M287 192V204"/>
+  </g>
+</svg>
